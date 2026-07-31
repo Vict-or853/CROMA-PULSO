@@ -1,0 +1,54 @@
+# Lista previa a publicación
+
+## Propietario y contacto
+
+- [ ] Sustituir `5210000000000` por el WhatsApp confirmado.
+- [ ] Confirmar etiqueta visible del teléfono.
+- [ ] Confirmar correo de contacto y correo de privacidad.
+- [ ] Confirmar URL y etiqueta de Instagram.
+- [ ] Confirmar dominio definitivo y zona horaria/horario.
+- [ ] Completar responsable legal y mecanismo de contacto o domicilio.
+- [ ] Revisar aviso de privacidad y términos con asesoría adecuada.
+- [ ] Confirmar retención de solicitudes y proveedor del webhook.
+
+## Cloudflare
+
+- [ ] Proyecto `croma-pulso-estudio`, rama `main`, Node 22.
+- [ ] Preset Next.js (Static HTML Export), build `npm run build`, salida `out`.
+- [ ] Variables públicas separadas para preview y producción.
+- [ ] Turnstile real configurado para todos los hostnames necesarios.
+- [ ] Secret key guardada como secreto, nunca como `NEXT_PUBLIC_*`.
+- [ ] Binding KV `LEADS` y/o webhook real probado.
+- [ ] `ALLOWED_ORIGINS` incluye preview y dominio final según el entorno.
+- [ ] Dominio personalizado y HTTPS correctos.
+
+## Funcionalidad
+
+- [ ] Formulario válido llega al destino real.
+- [ ] Formulario inválido, honeypot y Turnstile incorrecto se rechazan.
+- [ ] Fallo de red y ausencia de destino muestran alternativa sin perder el mensaje.
+- [ ] Doble envío queda bloqueado durante la solicitud.
+- [ ] WhatsApp configurado y no configurado se comportan correctamente.
+- [ ] Cotizador: fórmulas, rangos, servicios, cantidad, urgencia y uso.
+- [ ] Copiar con Clipboard API y respaldo; descargar TXT e imprimir.
+- [ ] Menú móvil, modales, acordeones y enlaces legales.
+
+## Visual, accesibilidad y SEO
+
+- [ ] Revisar 320×700, 375×812, 430×932, 768×1024, 1024×768, 1366×768 y 1440×900.
+- [ ] Sin desplazamiento horizontal, texto cortado, superposiciones ni modales fuera del viewport.
+- [ ] Navegación completa con teclado y foco visible.
+- [ ] Menú y modales cierran con Escape y devuelven el foco.
+- [ ] Revisar `prefers-reduced-motion` y contenido sin JavaScript.
+- [ ] Confirmar título, descripción, canonical, Schema.org, favicon, manifest y Open Graph.
+- [ ] Preview: `noindex, nofollow`.
+- [ ] Producción: `index, follow` únicamente después de validar.
+- [ ] `robots.txt` y `sitemap.xml` usan el dominio definitivo.
+
+## Entrega
+
+- [ ] `npm ci`, `npm run typecheck`, `npm run lint`, `npm run build`, `npm run test`.
+- [ ] `npm run preview:cloudflare` probado con Pages Functions.
+- [ ] `npm run validate:production` termina correctamente.
+- [ ] ZIP sin `node_modules`, `.next`, `out`, secretos, cachés ni logs.
+- [ ] Conservar por separado `out`, capturas, informe y copia de seguridad original.

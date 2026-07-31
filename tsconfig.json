@@ -1,0 +1,57 @@
+# Despliegue en Cloudflare Pages
+
+## Método recomendado: GitHub + Pages
+
+1. Crea un repositorio privado o público en GitHub y sube el proyecto sin `node_modules`, `.next`, `out`, `.dev.vars` ni archivos `.env` reales.
+2. En Cloudflare abre **Workers & Pages → Create application → Pages → Connect to Git**.
+3. Autoriza el repositorio y elige la rama de producción `main`.
+4. Usa el nombre de proyecto `croma-pulso-estudio`.
+5. En **Build settings** selecciona **Next.js (Static HTML Export)**.
+6. Configura:
+   - Build command: `npm run build`
+   - Build output directory: `out`
+   - Root directory: `/`
+   - Node.js: `22`
+7. En **Settings → Variables and Secrets**, carga las variables descritas en `docs/ENVIRONMENT_VARIABLES.md`. Usa `NEXT_PUBLIC_ALLOW_INDEXING=false` en previews y `true` solamente en producción.
+8. En **Turnstile**, crea un widget para el dominio definitivo y los dominios de preview permitidos. Guarda la site key como variable pública y la secret key como secreto.
+9. Si usarás KV, crea un namespace y en **Settings → Bindings → Add → KV namespace** asígnalo con el nombre exacto `LEADS`. Configúralo tanto en producción como en preview si deseas probarlo allí.
+10. Si usarás webhook, guarda `CONTACT_WEBHOOK_URL` como secreto y confirma que responde con un estado HTTP 2xx.
+11. Publica primero un preview. Verifica que su HTML tenga `noindex, nofollow`, prueba el formulario y las rutas directas.
+12. En **Custom domains**, añade el dominio real, aplica los registros DNS indicados y espera HTTPS válido.
+13. Confirma `robots.txt`, `sitemap.xml`, Open Graph y el formulario en el dominio final. Activa indexación únicamente después de esta revisión.
+
+Cloudflare documenta el preset y la salida `out` en su [guía oficial para Next.js estático](https://developers.cloudflare.com/pages/framework-guides/nextjs/deploy-a-static-nextjs-site/). Las Functions usan enrutamiento por archivos; `functions/api/contact.ts` crea `/api/contact` según la [guía de routing](https://developers.cloudflare.com/pages/functions/routing/).
+
+## Método manual con Wrangler
+
+1. Inicia sesión sin guardar credenciales en el código:
+
+   ```bash
+   npx wrangler login
+   ```
+
+2. Configura las variables y secretos en el proyecto de Cloudflare.
+3. Ejecuta:
+
+   ```bash
+   npm run deploy:cloudflare
+   ```
+
+El script valida la configuración de producción, compila y publica `out` en `croma-pulso-estudio`.
+
+## Vista previa local del runtime de Pages
+
+```bash
+copy .env.example .env.local
+copy .dev.vars.example .dev.vars
+npm run preview:cloudflare
+```
+
+Wrangler sirve los archivos estáticos y la Pages Function. No se usa `nodejs_compat`: la función depende únicamente de Web APIs. La [configuración oficial de Wrangler para Pages](https://developers.cloudflare.com/pages/functions/wrangler-configuration/) explica cómo aplicar variables y bindings por entorno.
+
+## DNS y reversión
+
+- Conserva el despliegue anterior hasta validar el nuevo.
+- No actives HSTS preload durante la primera publicación.
+- Si hay un fallo, usa **Deployments → Rollback** en Cloudflare Pages.
+- No elimines el proyecto, el dominio o los registros DNS sin una copia funcional verificada.

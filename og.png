@@ -1,0 +1,41 @@
+# Inventario previo de cambios
+
+Fecha: 2026-07-31
+
+Este inventario se creó después de conservar una copia del ZIP original, capturar la referencia publicada y ejecutar la compilación inicial, y antes de modificar el código fuente.
+
+## Archivos existentes que se modificarán
+
+- `package.json` y `package-lock.json`: scripts de Next.js, Wrangler, pruebas y eliminación de dependencias Vinext/Vite/Drizzle no utilizadas.
+- `next.config.ts`: exportación estática predeterminada.
+- `tsconfig.json` y `eslint.config.mjs`: comprobación separada del código de Next.js y de Pages Functions.
+- `.gitignore`: secretos y artefactos generados.
+- `app/config/site.ts`: URL pública, indexación, contacto y datos legales centralizados.
+- `app/layout.tsx`, `app/page.tsx`, `app/components/SiteClient.tsx` y `app/globals.css`: metadatos, fuentes locales, formulario real, Turnstile, accesibilidad y robustez sin cambiar el diseño.
+- `app/privacidad/page.tsx` y `app/terminos/page.tsx`: configuración legal centralizada y proveedores reales.
+- `README.md`: desarrollo, validación y entrega.
+- `tests/rendered-html.test.mjs`: pruebas del resultado exportado en vez del Worker Vinext.
+- `public/_headers`: cabeceras y caché para Cloudflare Pages.
+- `capturas/`: referencia original y nueva matriz visual.
+- Documentación existente en `docs/`: se conservará cuando siga siendo útil y se enlazará con las nuevas guías.
+
+## Archivos nuevos previstos
+
+- `wrangler.jsonc`, `.env.example` y `.dev.vars.example`.
+- `functions/api/contact.ts`, `functions/types.d.ts` y `functions/tsconfig.json`.
+- `app/not-found.tsx`, `app/robots.ts`, `app/sitemap.ts` y `app/manifest.ts`.
+- `app/components/TurnstileWidget.tsx`.
+- `public/fonts/*.woff2`, licencias de las fuentes y `public/_routes.json`.
+- `scripts/validate-production.mjs` y utilidades de comprobación necesarias.
+- `tests/contact-function.test.mjs`, `tests/config.test.mjs` y pruebas E2E/visuales.
+- `docs/CLOUDFLARE_DEPLOY.md`, `docs/CLOUDFLARE_FORM.md`, `docs/ENVIRONMENT_VARIABLES.md`, `docs/PRE_PUBLISH_CHECKLIST.md`, `docs/CHANGELOG.md` y `docs/VALIDATION.md`.
+
+## Configuración y archivos obsoletos que se retirarán
+
+- `.openai/hosting.json`, `vite.config.ts`, `build/sites-vite-plugin.ts` y `worker/`.
+- `db/`, `drizzle/` y `drizzle.config.ts` (no existe uso de base de datos en la web).
+- `scripts/export-static.mjs` cuando `next build` produzca `out` y `404.html` directamente.
+- `public/robots.txt` y `public/sitemap.xml`, reemplazados por las rutas de metadatos centralizadas.
+- `dist/`, `.next/` y compilaciones antiguas; `out/` se regenerará al validar y se excluirá del ZIP de código fuente.
+
+La eliminación se limita a infraestructura heredada incompatible o innecesaria para Next.js Static HTML Export en Cloudflare Pages. Se conservarán contenido, recursos de marca, SVG, proyectos conceptuales, capturas, páginas legales y pruebas útiles.

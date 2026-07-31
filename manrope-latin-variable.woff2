@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Isotipo Pulso</title>
+  <path d="M19 70h24l11-24 18 45 14-29h23" fill="none" stroke="#12141A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M30 27a48 48 0 0 0 0 74M99 27a48 48 0 0 1 0 74" fill="none" stroke="#315EFF" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="109" cy="70" r="6" fill="#FF624A"/>
+</svg>

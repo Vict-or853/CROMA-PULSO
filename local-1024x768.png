@@ -1,0 +1,83 @@
+import Link from "next/link";
+import { siteConfig } from "../config/site";
+/* eslint-disable @next/next/no-img-element -- Logotipo SVG servido sin transformación. */
+
+export const metadata = {
+  title: "Aviso de privacidad | Croma Pulso",
+  description: "Plantilla de aviso de privacidad de Croma Pulso.",
+};
+
+export default function PrivacyPage() {
+  const privacyEmail = siteConfig.legal.privacyEmail || (siteConfig.contact.hasEmail ? siteConfig.contact.email : "");
+  return (
+    <main className="legal-page">
+      <header className="legal-header">
+        <Link href="/" aria-label="Volver al inicio">
+          <img src="/assets/brand/logo-horizontal-light.svg" alt="Croma Pulso" width="188" height="42" />
+        </Link>
+        <Link href="/">← Volver al sitio</Link>
+      </header>
+      <article>
+        <p className="eyebrow">Documento editable · {siteConfig.legal.privacyVersion}</p>
+        <h1>Aviso de privacidad</h1>
+        <p className="legal-warning">
+          Esta plantilla debe revisarse y completarse antes de su uso comercial real.
+          No sustituye asesoría legal.
+        </p>
+        <dl className="legal-pending">
+          <div><dt>Responsable</dt><dd>{siteConfig.legal.responsibleName}</dd></div>
+          <div><dt>Contacto legal o domicilio</dt><dd>{siteConfig.legal.contactMechanism}</dd></div>
+          <div><dt>Versión</dt><dd>{siteConfig.legal.privacyVersion}</dd></div>
+          <div><dt>Última actualización</dt><dd>{siteConfig.legal.updatedAt}</dd></div>
+        </dl>
+        <h2>Responsable de los datos</h2>
+        <p>
+          El campo de responsable debe completarse antes de publicar comercialmente.
+          Croma Pulso opera de forma remota en {siteConfig.brand.city}. Para dudas o
+          solicitudes, utiliza {privacyEmail ? (
+            <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a>
+          ) : (
+            <strong> el correo de privacidad pendiente de configurar</strong>
+          )}.
+        </p>
+        <h2>Datos que podemos solicitar</h2>
+        <p>
+          Nombre, negocio, correo, teléfono o WhatsApp, servicio de interés, presupuesto
+          aproximado y la información que decidas incluir en tu mensaje.
+        </p>
+        <h2>Finalidades</h2>
+        <p>
+          Usamos estos datos para responder solicitudes, preparar cotizaciones,
+          dar seguimiento a proyectos y mantener la comunicación relacionada con
+          los servicios solicitados. No vendemos datos personales.
+        </p>
+        <h2>Transferencias y proveedores</h2>
+        <p>
+          El sitio se publica mediante Cloudflare Pages y utiliza Cloudflare Turnstile
+          para reducir envíos automatizados. Cuando se configure el binding opcional
+          LEADS, las solicitudes podrán almacenarse temporalmente en Cloudflare KV.
+          Si se activa un webhook, los datos se enviarán al proveedor elegido por el
+          responsable; ese proveedor debe identificarse aquí antes de publicar.
+        </p>
+        <h2>Conservación y seguridad</h2>
+        <p>
+          Los registros guardados en KV caducan después de aproximadamente {siteConfig.legal.retentionDays} días.
+          El proveedor del webhook puede aplicar su propia conservación, que deberá documentarse.
+          Se aplican medidas razonables de seguridad y se evita almacenar el token de Turnstile,
+          direcciones IP completas, secretos o cabeceras completas.
+        </p>
+        <h2>Derechos y contacto</h2>
+        <p>
+          Puedes solicitar acceso, rectificación, cancelación u oposición escribiendo
+          al correo indicado. Será necesario confirmar tu identidad y la relación con
+          la información solicitada.
+        </p>
+        <h2>Cambios</h2>
+        <p>
+          La versión vigente y su fecha deberán publicarse en esta página. Última
+          actualización declarada: {siteConfig.legal.updatedAt}.
+        </p>
+      </article>
+    </main>
+  );
+}

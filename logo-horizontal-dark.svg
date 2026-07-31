@@ -1,0 +1,270 @@
+interface Env {
+  TURNSTILE_SECRET_KEY?: string;
+  CONTACT_WEBHOOK_URL?: string;
+  CONTACT_NOTIFICATION_EMAIL?: string;
+  ALLOWED_ORIGINS?: string;
+  LEADS?: KVNamespace;
+}
+
+interface ContactPayload {
+  name: string;
+  business: string;
+  email: string;
+  phone: string;
+  service: string;
+  budget: string;
+  message: string;
+  website: string;
+  source: string;
+  turnstileToken: string;
+  consent: boolean;
+}
+
+interface TurnstileResult {
+  success?: boolean;
+  action?: string;
+  hostname?: string;
+  "error-codes"?: string[];
+}
+
+const MAX_REQUEST_BYTES = 16_384;
+const TURNSTILE_TIMEOUT_MS = 6_000;
+const WEBHOOK_TIMEOUT_MS = 7_000;
+const LEAD_TTL_SECONDS = 60 * 60 * 24 * 180;
+
+function jsonResponse(status: number, message: string, extraHeaders?: HeadersInit): Response {
+  return new Response(JSON.stringify({ ok: status >= 200 && status < 300, message }), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      ...extraHeaders,
+    },
+  });
+}
+
+function cleanText(value: unknown, maximum: number, multiline = false): string {
+  if (typeof value !== "string") return "";
+  const withoutControls = value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
+  const normalized = multiline
+    ? withoutControls.replace(/\r\n?/g, "\n").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n")
+    : withoutControls.replace(/\s+/g, " ");
+  return normalized.trim().slice(0, maximum);
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>'"]/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    "'": "&#39;",
+    '"': "&quot;",
+  })[character] || character);
+}
+
+function validEmail(value: string): boolean {
+  return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+function validPhone(value: string): boolean {
+  const digits = value.replace(/\D/g, "");
+  return digits.length >= 8 && digits.length <= 15;
+}
+
+function validOrigin(request: Request, configuredOrigins: string | undefined): boolean {
+  const origin = request.headers.get("Origin");
+  if (!origin) return false;
+  const allowed = new Set([
+    new URL(request.url).origin,
+    ...(configuredOrigins || "")
+      .split(",")
+      .map((value) => value.trim().replace(/\/$/, ""))
+      .filter(Boolean),
+  ]);
+  return allowed.has(origin.replace(/\/$/, ""));
+}
+
+function validWebhookUrl(value: string | undefined): value is string {
+  if (!value) return false;
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs: number,
+): Promise<Response> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function verifyTurnstile(token: string, secret: string): Promise<boolean> {
+  if (!token || token.length > 2_048) return false;
+  try {
+    const body = new URLSearchParams({ secret, response: token });
+    const response = await fetchWithTimeout(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body,
+      },
+      TURNSTILE_TIMEOUT_MS,
+    );
+    if (!response.ok) return false;
+    const result = await response.json() as TurnstileResult;
+    return result.success === true;
+  } catch {
+    return false;
+  }
+}
+
+function validatePayload(raw: Record<string, unknown>): ContactPayload | null {
+  const payload: ContactPayload = {
+    name: cleanText(raw.name, 80),
+    business: cleanText(raw.business, 120),
+    email: cleanText(raw.email, 254),
+    phone: cleanText(raw.phone, 30),
+    service: cleanText(raw.service, 100),
+    budget: cleanText(raw.budget, 100),
+    message: cleanText(raw.message, 2_000, true),
+    website: cleanText(raw.website, 200),
+    source: cleanText(raw.source, 300),
+    turnstileToken: cleanText(raw.turnstileToken, 2_048),
+    consent: raw.consent === true,
+  };
+
+  if (payload.website) return null;
+  if (payload.name.length < 2 || !validEmail(payload.email) || !validPhone(payload.phone)) return null;
+  if (payload.message.length < 20 || !payload.consent || !payload.turnstileToken) return null;
+  return payload;
+}
+
+function webhookHtml(lead: Record<string, string>): string {
+  const rows = [
+    ["Nombre", lead.name],
+    ["Negocio", lead.business],
+    ["Correo", lead.email],
+    ["WhatsApp", lead.phone],
+    ["Servicio", lead.service],
+    ["Presupuesto", lead.budget],
+    ["Mensaje", lead.message],
+  ];
+  return `<h1>Nueva solicitud de Croma Pulso</h1><dl>${rows
+    .map(([label, value]) => `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd>`)
+    .join("")}</dl>`;
+}
+
+export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
+  if (request.method !== "POST") {
+    return jsonResponse(405, "Método no permitido.", { Allow: "POST" });
+  }
+  if (!validOrigin(request, env.ALLOWED_ORIGINS)) {
+    return jsonResponse(403, "No pudimos enviar tu solicitud.");
+  }
+
+  const contentType = request.headers.get("Content-Type") || "";
+  if (!contentType.toLowerCase().startsWith("application/json")) {
+    return jsonResponse(415, "No pudimos enviar tu solicitud.");
+  }
+  const declaredLength = Number(request.headers.get("Content-Length") || 0);
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_REQUEST_BYTES) {
+    return jsonResponse(413, "La solicitud es demasiado grande.");
+  }
+
+  let raw: Record<string, unknown>;
+  try {
+    const body = await request.text();
+    if (new TextEncoder().encode(body).byteLength > MAX_REQUEST_BYTES) {
+      return jsonResponse(413, "La solicitud es demasiado grande.");
+    }
+    const parsed: unknown = JSON.parse(body);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid JSON");
+    raw = parsed as Record<string, unknown>;
+  } catch {
+    return jsonResponse(400, "No pudimos enviar tu solicitud.");
+  }
+
+  const payload = validatePayload(raw);
+  if (!payload) return jsonResponse(400, "Revisa los campos e inténtalo de nuevo.");
+  if (!env.TURNSTILE_SECRET_KEY) return jsonResponse(503, "El formulario no está disponible temporalmente.");
+  if (!(await verifyTurnstile(payload.turnstileToken, env.TURNSTILE_SECRET_KEY))) {
+    return jsonResponse(400, "No pudimos validar la verificación de seguridad.");
+  }
+
+  const hasKv = Boolean(env.LEADS?.put);
+  const webhookUrl = validWebhookUrl(env.CONTACT_WEBHOOK_URL) ? env.CONTACT_WEBHOOK_URL : null;
+  if (!hasKv && !webhookUrl) {
+    return jsonResponse(503, "El formulario no está disponible temporalmente.");
+  }
+
+  const id = crypto.randomUUID();
+  const createdAt = new Date().toISOString();
+  const lead = {
+    id,
+    createdAt,
+    name: payload.name,
+    business: payload.business,
+    email: payload.email,
+    phone: payload.phone,
+    service: payload.service,
+    budget: payload.budget,
+    message: payload.message,
+    origin: request.headers.get("Origin") || new URL(request.url).origin,
+    source: payload.source,
+    status: "nuevo",
+  };
+
+  let stored = false;
+  if (env.LEADS) {
+    try {
+      await env.LEADS.put(`lead:${createdAt}:${id}`, JSON.stringify(lead), {
+        expirationTtl: LEAD_TTL_SECONDS,
+      });
+      stored = true;
+    } catch {
+      console.error("contact_destination_failed", { destination: "kv" });
+    }
+  }
+
+  let delivered = false;
+  if (webhookUrl) {
+    try {
+      const response = await fetchWithTimeout(
+        webhookUrl,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            event: "contact.created",
+            lead,
+            html: webhookHtml(lead),
+            notificationEmail: env.CONTACT_NOTIFICATION_EMAIL || undefined,
+          }),
+        },
+        WEBHOOK_TIMEOUT_MS,
+      );
+      delivered = response.ok;
+      if (!response.ok) console.error("contact_destination_failed", { destination: "webhook" });
+    } catch {
+      console.error("contact_destination_failed", { destination: "webhook" });
+    }
+  }
+
+  if (!stored && !delivered) {
+    return jsonResponse(503, "El formulario no está disponible temporalmente.");
+  }
+  return jsonResponse(200, "Recibimos tu solicitud.");
+};

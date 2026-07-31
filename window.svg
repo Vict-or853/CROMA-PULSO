@@ -1,0 +1,51 @@
+# Informe de validación
+
+Fecha: 2026-07-31
+
+## Estado inicial recibido
+
+- `npm ci`: correcto después de usar el runtime local disponible.
+- Compilación original `vinext build`: correcta.
+- Resultado original: rutas detectadas, pero salida SSR/Worker en `dist` y clasificación estática desconocida.
+- Capturas de referencia: `capturas/referencia/publicada-1440x900.png` y `publicada-375x812.png`.
+
+## Matriz final
+
+| Comprobación | Resultado |
+|---|---|
+| `npm ci` | Correcto: instalación desde `package-lock.json`; 0 vulnerabilidades |
+| `npm run typecheck` | Correcto para la aplicación y `functions/` |
+| `npm run lint` | Correcto, sin errores |
+| `npm run build` | Correcto con Next.js 16.2.12; exportación estática en `out/` |
+| `npm run test` | 18/18 pruebas superadas |
+| `npm audit --audit-level=low` | 0 vulnerabilidades, incluidas dependencias de desarrollo |
+| `npm run validate:production` sin datos reales | Bloqueo correcto con 14 pendientes y código 1 |
+| `wrangler pages functions build` | Function compilada correctamente con Wrangler 4.118.0 |
+| Rutas `/`, `/privacidad/`, `/terminos/`, 404 | Correctas mediante acceso directo |
+| API: método, origen, validación, honeypot, Turnstile, KV, webhook y 503 | Correcta en pruebas automatizadas |
+| Menú, modal, cotizador, copia y formulario | Correctos en revisión de navegador; menú validado también con Playwright |
+| Siete viewports sin overflow | 14/14 pruebas de captura y rutas superadas |
+
+La exportación genera contenido estático para `/`, `/privacidad/`, `/terminos/`, `robots.txt`, `sitemap.xml`, `manifest.webmanifest` y el 404 de marca.
+
+## Navegadores y responsive
+
+- Viewports comprobados: 320×700, 375×812, 430×932, 768×1024, 1024×768, 1366×768 y 1440×900.
+- Resultado: sin desbordamiento horizontal ni imágenes rotas.
+- Playwright: 14 pruebas de capturas/rutas y 1 prueba específica del menú móvil, todas correctas.
+- Revisión manual: cierre con `Escape`, devolución de foco, bloqueo de fondo del modal, cotizaciones diferenciadas, copia al portapapeles, mensajes de validación y ausencia de éxito simulado.
+- Capturas finales: `capturas/nuevas/local-*.png`.
+
+## Seguridad y datos de propietario
+
+- Next.js se actualizó a 16.2.12 y se fijaron versiones transitivas corregidas de `postcss`, `sharp`, `minimatch` y `brace-expansion`.
+- La auditoría completa de npm finaliza con 0 vulnerabilidades.
+- La compilación sin datos confirmados mantiene `noindex`, oculta contactos falsos y no expone una clave de Turnstile.
+- La validación estricta de producción bloquea la publicación mientras sigan pendientes los 14 datos enumerados en `PRE_PUBLISH_CHECKLIST.md`.
+
+## Limitaciones reales
+
+- No se envió una solicitud a un webhook comercial ni se creó un KV de producción: faltan credenciales y autorización del propietario. Las ramas KV/webhook se cubrieron con dobles de prueba.
+- `wrangler pages dev out --kv LEADS` compiló la Function y leyó la configuración, pero `workerd` no llegó a iniciar en esta máquina Windows: terminó con la excepción nativa `0xc0000005` y recomendó actualizar Microsoft Visual C++ Redistributable. Se repitió fuera de OneDrive con el mismo resultado. No se modificó el sistema operativo.
+- No se publicó el sitio desde Codex.
+- La revisión legal sigue siendo una plantilla y requiere datos reales y asesoría profesional.

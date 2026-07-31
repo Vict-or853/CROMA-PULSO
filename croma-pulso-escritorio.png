@@ -1,0 +1,475 @@
+const fallbackSiteUrl = "https://cromapulso.mx";
+
+function validHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.hostname === "localhost" || url.hostname === "127.0.0.1";
+  } catch {
+    return false;
+  }
+}
+
+export function isValidWhatsappNumber(value: string | undefined): boolean {
+  if (!value) return false;
+  const digits = value.replace(/\D/g, "");
+  if (!/^\d{10,15}$/.test(digits)) return false;
+  if (/^5210{10}$/.test(digits) || /0{7,}/.test(digits) || /^(\d)\1+$/.test(digits)) return false;
+  return true;
+}
+
+export function isValidContactEmail(value: string | undefined): boolean {
+  if (!value || value.length > 254) return false;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return false;
+  return !/@(?:example\.(?:com|org|net)|example|invalid|test)$/i.test(value);
+}
+
+export const publicSiteUrl = (() => {
+  const candidate = process.env.NEXT_PUBLIC_SITE_URL || process.env.CF_PAGES_URL || fallbackSiteUrl;
+  return validHttpUrl(candidate) ? candidate.replace(/\/$/, "") : fallbackSiteUrl;
+})();
+
+export const allowIndexing = process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true";
+
+const rawWhatsapp = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "";
+const whatsapp = rawWhatsapp.replace(/\D/g, "");
+const hasWhatsapp = isValidWhatsappNumber(rawWhatsapp);
+const rawEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";
+const hasEmail = isValidContactEmail(rawEmail);
+const rawInstagram = process.env.NEXT_PUBLIC_INSTAGRAM_URL || "";
+const hasInstagram = validHttpUrl(rawInstagram) && !/instagram\.com\/(?:example|cromapulso)\/?$/i.test(rawInstagram);
+
+export function absoluteUrl(pathname: string): string {
+  return new URL(pathname, `${publicSiteUrl}/`).toString();
+}
+
+export function buildWhatsappUrl(message: string): string | null {
+  return hasWhatsapp ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}` : null;
+}
+
+const retentionDaysValue = Number(process.env.NEXT_PUBLIC_LEAD_RETENTION_DAYS || 180);
+const retentionDays = Number.isFinite(retentionDaysValue)
+  ? Math.min(730, Math.max(30, Math.round(retentionDaysValue)))
+  : 180;
+
+export const siteConfig = {
+  brand: {
+    name: "Croma Pulso",
+    descriptor: "Estudio creativo digital",
+    tagline: "Marcas que se ven, se escuchan y se recuerdan.",
+    city: "México",
+    url: publicSiteUrl,
+  },
+  // Reemplaza estos datos antes de publicar comercialmente.
+  contact: {
+    whatsapp,
+    phoneLabel: hasWhatsapp ? (process.env.NEXT_PUBLIC_PHONE_LABEL || rawWhatsapp) : "",
+    email: hasEmail ? rawEmail : "",
+    instagram: hasInstagram ? rawInstagram : "",
+    instagramLabel: hasInstagram ? (process.env.NEXT_PUBLIC_INSTAGRAM_LABEL || "Instagram") : "",
+    hasWhatsapp,
+    hasEmail,
+    hasInstagram,
+    schedule: "Lunes a viernes · 10:00–18:00 h (Centro de México)",
+  },
+  turnstile: {
+    siteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "",
+  },
+  currency: "MXN",
+  navigation: [
+    { label: "Servicios", href: "#servicios" },
+    { label: "Proyectos", href: "#proyectos" },
+    { label: "Paquetes", href: "#paquetes" },
+    { label: "Proceso", href: "#proceso" },
+    { label: "Nosotros", href: "#estudio" },
+    { label: "Preguntas", href: "#preguntas" },
+  ],
+  services: [
+    {
+      id: "marca",
+      number: "01",
+      title: "Marca e identidad",
+      icon: "/assets/icons/icon-brand.svg",
+      summary:
+        "Construimos una identidad coherente para que tu negocio sea reconocible, profesional y fácil de aplicar.",
+      items: [
+        "Diseño de logo",
+        "Renovación de identidad",
+        "Paleta de colores",
+        "Tipografías",
+        "Tarjetas digitales",
+        "Plantillas para redes",
+        "Guía básica de marca",
+        "Presentaciones comerciales",
+      ],
+      estimator: {
+        base: 1490,
+        includedQuantity: 1,
+        extraUnit: 320,
+        selectedItem: 190,
+        minimumFactor: 0.9,
+        maximumFactor: 1.24,
+        commercialFactor: 1,
+      },
+    },
+    {
+      id: "web",
+      number: "02",
+      title: "Web y venta digital",
+      icon: "/assets/icons/icon-web.svg",
+      summary:
+        "Creamos espacios digitales claros y funcionales que convierten visitas en conversaciones reales.",
+      items: [
+        "Landing pages",
+        "Sitios web para negocios",
+        "Invitaciones digitales",
+        "Menús",
+        "Catálogos",
+        "Portafolios",
+        "Formularios",
+        "Cotizadores",
+        "Integración con WhatsApp",
+        "Códigos QR",
+        "Mantenimiento",
+      ],
+      estimator: {
+        base: 2490,
+        includedQuantity: 1,
+        extraUnit: 680,
+        selectedItem: 430,
+        minimumFactor: 0.94,
+        maximumFactor: 1.36,
+        commercialFactor: 1,
+      },
+    },
+    {
+      id: "contenido",
+      number: "03",
+      title: "Contenido y redes",
+      icon: "/assets/icons/icon-content.svg",
+      summary:
+        "Diseñamos contenido constante y coherente para que tu marca deje de improvisar cada semana.",
+      items: [
+        "Publicaciones",
+        "Historias",
+        "Campañas",
+        "Calendarios mensuales",
+        "Reels sencillos",
+        "Textos comerciales",
+        "Optimización de perfiles",
+        "Plantillas reutilizables",
+      ],
+      estimator: {
+        base: 1490,
+        includedQuantity: 4,
+        extraUnit: 135,
+        selectedItem: 165,
+        minimumFactor: 0.88,
+        maximumFactor: 1.2,
+        commercialFactor: 1,
+      },
+    },
+    {
+      id: "audio",
+      number: "04",
+      title: "Audio y experiencias",
+      icon: "/assets/icons/icon-audio.svg",
+      summary:
+        "Convertimos historias, emociones e ideas en piezas de audio originales creadas para recordar.",
+      items: [
+        "Canciones personalizadas originales",
+        "Jingles para negocios",
+        "Audio para cumpleaños, aniversarios y bodas",
+        "Música para invitaciones digitales",
+        "Identidad sonora",
+        "Introducciones para videos",
+        "Letras originales",
+        "Locuciones autorizadas",
+      ],
+      estimator: {
+        base: 1290,
+        includedQuantity: 1,
+        extraUnit: 460,
+        selectedItem: 275,
+        minimumFactor: 0.92,
+        maximumFactor: 1.32,
+        commercialFactor: 1.24,
+      },
+    },
+  ],
+  audioStyles: [
+    "Pop latino romántico",
+    "Balada con piano",
+    "Rock alternativo",
+    "Regional mexicano festivo",
+    "Electrónica moderna",
+    "Canción infantil",
+    "Jingle corporativo",
+  ],
+  projects: [
+    {
+      id: "bruma",
+      name: "Bruma Café",
+      category: "Identidad · Menú digital",
+      index: "01",
+      problem:
+        "Una cafetería contemporánea necesitaba verse cálida y reconocible sin recurrir a los códigos artesanales de siempre.",
+      solution:
+        "Un lenguaje visual inspirado en vapor, sobremesa y tipografía condensada, llevado del empaque al menú móvil.",
+      deliverables: ["Logo conceptual", "Empaque", "Menú", "Contenido social"],
+      result:
+        "Una experiencia consistente que facilita elegir, pedir y recordar la marca.",
+      palette: ["#2E241E", "#E8D8C4", "#B5573A", "#F4EFE8"],
+    },
+    {
+      id: "norte",
+      name: "Norte Interior",
+      category: "Sitio web · Identidad",
+      index: "02",
+      problem:
+        "El estudio tenía un portafolio sólido, pero sus proyectos no se entendían con rapidez en pantalla.",
+      solution:
+        "Una identidad sobria y una web editorial donde materiales, proporción y espacios hablan antes que la decoración.",
+      deliverables: ["Portada web", "Sistema tipográfico", "Tarjeta", "Vista móvil"],
+      result:
+        "Una presencia serena que ordena el trabajo y conduce a una consulta clara.",
+      palette: ["#D9D4C8", "#2C302D", "#8C6D51", "#F6F3ED"],
+    },
+    {
+      id: "lumbre",
+      name: "Lumbre Cocina",
+      category: "Catálogo digital · QR",
+      index: "03",
+      problem:
+        "Un emprendimiento gastronómico cambiaba productos y precios con frecuencia, complicando cada actualización.",
+      solution:
+        "Un menú modular para teléfono, conectado por QR y acompañado de piezas promocionales fáciles de mantener.",
+      deliverables: ["Menú móvil", "Código QR", "Ilustración", "Promocionales"],
+      result:
+        "Consulta más ágil y una comunicación visual preparada para cambios cotidianos.",
+      palette: ["#4C1711", "#EF5A32", "#F3C45A", "#FFF4DF"],
+    },
+    {
+      id: "prisma",
+      name: "Prisma Social",
+      category: "Contenido mensual · Campaña",
+      index: "04",
+      problem:
+        "La marca publicaba con estilos distintos y perdía tiempo decidiendo qué comunicar cada semana.",
+      solution:
+        "Un sistema mensual con temas, formatos y ritmo visual variable dentro de reglas claras.",
+      deliverables: ["Cuadrícula", "Historias", "Calendario", "Campaña"],
+      result:
+        "Un mes de contenido coherente, adaptable y listo para producir sin improvisación.",
+      palette: ["#191A33", "#6F5BFF", "#FF7455", "#EEE9DF"],
+    },
+    {
+      id: "carta",
+      name: "Carta Sonora",
+      category: "Canción original · Celebración",
+      index: "05",
+      problem:
+        "Una historia familiar necesitaba convertirse en un regalo íntimo, evitando clichés y referencias demasiado literales.",
+      solution:
+        "Una pieza conceptual de tono cálido, construida desde recuerdos, imágenes y una dirección musical original.",
+      deliverables: ["Portada", "Letra original", "Forma de onda", "Demo visual"],
+      result:
+        "Un recuerdo personal con lenguaje propio y condiciones de uso definidas.",
+      palette: ["#172443", "#315EFF", "#FF806A", "#F1EADB"],
+    },
+  ],
+  packages: [
+    {
+      name: "Marca Esencial",
+      price: 1490,
+      cadence: "",
+      type: "Identidad",
+      includes: [
+        "Logo principal",
+        "Paleta de color",
+        "Tipografías",
+        "Foto de perfil",
+        "Portada",
+        "Mini guía de uso",
+        "Dos rondas de ajustes",
+      ],
+    },
+    {
+      name: "Kit Comercial",
+      price: 990,
+      cadence: "",
+      type: "Materiales",
+      includes: [
+        "Menú, catálogo o dossier",
+        "Código QR",
+        "Versión para teléfono",
+        "Pieza para redes",
+        "Integración con WhatsApp",
+      ],
+    },
+    {
+      name: "Presencia Digital",
+      price: 2490,
+      cadence: "",
+      type: "Web",
+      featured: true,
+      includes: [
+        "Landing page",
+        "Diseño responsivo",
+        "Servicios",
+        "Galería",
+        "Formulario",
+        "WhatsApp",
+        "Configuración básica",
+        "Publicación inicial",
+      ],
+    },
+    {
+      name: "Contenido Continuo",
+      price: 1490,
+      cadence: "al mes",
+      type: "Redes",
+      includes: [
+        "12 publicaciones",
+        "8 historias",
+        "Calendario",
+        "Textos",
+        "Una campaña mensual",
+        "Plantillas coherentes",
+      ],
+    },
+    {
+      name: "Jingle Breve",
+      price: 690,
+      cadence: "",
+      type: "Audio",
+      includes: [
+        "Duración de 20 a 30 segundos",
+        "Letra original",
+        "Una versión final",
+        "Uso personal o en redes según el acuerdo",
+      ],
+    },
+    {
+      name: "Canción Personalizada",
+      price: 1290,
+      cadence: "",
+      type: "Audio",
+      includes: [
+        "Duración de 1:30 a 2:30 minutos",
+        "Historia personalizada",
+        "Letra y música originales",
+        "Una corrección de letra",
+        "Archivo MP3",
+      ],
+    },
+    {
+      name: "Identidad Sonora",
+      price: 1890,
+      cadence: "",
+      type: "Audio comercial",
+      includes: [
+        "Jingle principal",
+        "Versión breve",
+        "Versión instrumental",
+        "Uso comercial definido",
+        "Archivos finales",
+      ],
+    },
+  ],
+  process: [
+    {
+      title: "Conocemos el proyecto",
+      text: "Escuchamos el contexto, la necesidad real y el momento en el que está tu negocio.",
+    },
+    {
+      title: "Definimos alcance y dirección",
+      text: "Acordamos prioridades, entregables, tiempos, inversión y criterios de éxito.",
+    },
+    {
+      title: "Diseñamos la propuesta",
+      text: "Construimos una ruta visual o sonora con decisiones justificadas, no ocurrencias sueltas.",
+    },
+    {
+      title: "Ajustamos y validamos",
+      text: "Revisamos la propuesta contigo y aplicamos las rondas acordadas con orden.",
+    },
+    {
+      title: "Entregamos y acompañamos",
+      text: "Organizamos archivos, explicamos su uso y dejamos claros los siguientes pasos.",
+    },
+  ],
+  faqs: [
+    {
+      q: "¿Trabajan únicamente con negocios grandes?",
+      a: "No. Trabajamos principalmente con emprendimientos, profesionales y pequeños negocios. El alcance se adapta a la etapa real de cada proyecto.",
+    },
+    {
+      q: "¿Puedo contratar un solo servicio?",
+      a: "Sí. Puedes comenzar con una pieza puntual, una identidad, una landing o un audio. Si detectamos que necesitas algo adicional, lo propondremos por separado.",
+    },
+    {
+      q: "¿Cuánto tarda un proyecto?",
+      a: "Depende del alcance y de la disponibilidad de materiales. Como referencia, una pieza sencilla puede tomar de 3 a 7 días hábiles; una identidad o web, de 2 a 5 semanas.",
+    },
+    {
+      q: "¿Cómo se realizan los pagos?",
+      a: "El esquema se define en la cotización. Normalmente se solicita un anticipo para reservar agenda y el saldo antes de entregar archivos finales.",
+    },
+    {
+      q: "¿Cuántas correcciones incluye?",
+      a: "Cada propuesta indica las rondas incluidas. Los cambios fuera del alcance se cotizan antes de realizarse.",
+    },
+    {
+      q: "¿El dominio y alojamiento están incluidos?",
+      a: "La configuración básica puede incluirse, pero el costo de dominio, alojamiento y servicios externos se especifica por separado.",
+    },
+    {
+      q: "¿Pueden actualizar una web existente?",
+      a: "Sí, después de revisar su tecnología, accesos y estado actual. Primero confirmamos qué se puede conservar y qué conviene reconstruir.",
+    },
+    {
+      q: "¿Puedo solicitar contenido cada mes?",
+      a: "Sí. Podemos trabajar con un calendario mensual y un número acordado de publicaciones, historias y campañas.",
+    },
+    {
+      q: "¿Las canciones son originales?",
+      a: "Sí. La letra, melodía y arreglo se crean para el proyecto según el alcance contratado.",
+    },
+    {
+      q: "¿Pueden copiar una canción famosa?",
+      a: "No. Podemos tomar referencias generales de género, época, energía o instrumentación, pero no copiamos melodías, letras ni arreglos protegidos.",
+    },
+    {
+      q: "¿Pueden imitar la voz de un artista?",
+      a: "No imitamos voces identificables. La interpretación y producción deben mantener una identidad original y contar con las autorizaciones necesarias.",
+    },
+    {
+      q: "¿Qué necesito enviar para comenzar?",
+      a: "Información del negocio, objetivo, fechas, textos, imágenes disponibles y referencias. Te ayudamos a ordenar lo que falte.",
+    },
+    {
+      q: "¿Entregan archivos editables?",
+      a: "Depende del servicio y la licencia acordada. La cotización especificará formatos finales y si incluye archivos fuente editables.",
+    },
+    {
+      q: "¿Trabajan de forma remota?",
+      a: "Sí. El proceso puede realizarse a distancia mediante videollamada, correo y mensajería.",
+    },
+    {
+      q: "¿Emiten factura?",
+      a: "La disponibilidad de factura debe confirmarse antes de contratar.",
+    },
+  ],
+  legal: {
+    responsibleName: process.env.NEXT_PUBLIC_LEGAL_RESPONSIBLE || "POR COMPLETAR",
+    privacyEmail: isValidContactEmail(process.env.NEXT_PUBLIC_PRIVACY_EMAIL)
+      ? process.env.NEXT_PUBLIC_PRIVACY_EMAIL || ""
+      : "",
+    updatedAt: process.env.NEXT_PUBLIC_LEGAL_UPDATED_AT || "2026-07-31",
+    privacyVersion: process.env.NEXT_PUBLIC_LEGAL_VERSION || "Plantilla pendiente de revisión",
+    contactMechanism: process.env.NEXT_PUBLIC_LEGAL_CONTACT || "POR COMPLETAR",
+    retentionDays,
+  },
+} as const;
+
+export type SiteConfig = typeof siteConfig;

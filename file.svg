@@ -1,0 +1,15 @@
+# Fuentes locales y licencias
+
+La web aloja únicamente dos archivos WOFF2 variables con cobertura latina y pesos 400–700:
+
+- `public/fonts/space-grotesk-latin-variable.woff2`
+- `public/fonts/manrope-latin-variable.woff2`
+
+Ambas familias están disponibles bajo SIL Open Font License 1.1. Las copias completas se incluyen en:
+
+- `public/fonts/licenses/Space-Grotesk-OFL.txt`
+- `public/fonts/licenses/Manrope-OFL.txt`
+
+Los archivos proceden de la distribución de Google Fonts. El [repositorio oficial de Google Fonts](https://github.com/google/fonts) explica que sus directorios superiores identifican la licencia; Space Grotesk también documenta OFL 1.1 en su [repositorio original](https://github.com/floriankarsten/space-grotesk).
+
+No se realizan solicitudes a Google Fonts durante la navegación.

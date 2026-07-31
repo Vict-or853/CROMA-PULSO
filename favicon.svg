@@ -1,0 +1,47 @@
+# Variables de entorno
+
+Las variables `NEXT_PUBLIC_*` se incorporan al HTML/JavaScript durante `npm run build`; cualquier cambio exige una nueva compilación. Los secretos se leen únicamente dentro de Pages Functions.
+
+## Públicas
+
+| Variable | Uso | Producción |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Canonical, metadataBase, Open Graph, schema, sitemap y robots | Dominio HTTPS final |
+| `CF_PAGES_URL` | Respaldo automático para previews cuando no existe la anterior | La proporciona Cloudflare |
+| `NEXT_PUBLIC_ALLOW_INDEXING` | `true` permite index/follow; cualquier otro valor genera noindex/nofollow | `true` solo tras validar producción |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Número internacional solo con dígitos | Confirmado; nunca el valor de demostración |
+| `NEXT_PUBLIC_PHONE_LABEL` | Formato visible del número | Confirmado |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Contacto alternativo visible | Correo confirmado |
+| `NEXT_PUBLIC_INSTAGRAM_URL` | Perfil social | URL confirmada |
+| `NEXT_PUBLIC_INSTAGRAM_LABEL` | Etiqueta del perfil | Confirmada |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Identificador público del widget | Site key real |
+| `NEXT_PUBLIC_LEGAL_RESPONSIBLE` | Responsable del tratamiento | Completar con asesoría legal |
+| `NEXT_PUBLIC_PRIVACY_EMAIL` | Solicitudes de privacidad | Correo confirmado |
+| `NEXT_PUBLIC_LEGAL_UPDATED_AT` | Fecha del aviso | `AAAA-MM-DD` |
+| `NEXT_PUBLIC_LEGAL_VERSION` | Versión del aviso | Texto acordado |
+| `NEXT_PUBLIC_LEGAL_CONTACT` | Domicilio o mecanismo legal | Completar sin inventar datos |
+| `NEXT_PUBLIC_LEAD_RETENTION_DAYS` | Plazo documentado de conservación | Entre 30 y 730; valor normal 180 |
+
+La URL se resuelve en este orden: `NEXT_PUBLIC_SITE_URL`, `CF_PAGES_URL`, `https://cromapulso.mx` como respaldo técnico.
+
+## Secretos y runtime
+
+| Variable | Uso |
+|---|---|
+| `TURNSTILE_SECRET_KEY` | Validación server-side de cada token |
+| `CONTACT_WEBHOOK_URL` | Destino HTTPS opcional de las solicitudes |
+| `CONTACT_NOTIFICATION_EMAIL` | Correo que el webhook puede usar para notificación |
+| `ALLOWED_ORIGINS` | Lista separada por comas de orígenes exactos permitidos |
+
+Binding opcional: `LEADS` (Workers KV).
+
+## Validación de despliegue
+
+| Variable | Uso |
+|---|---|
+| `LEADS_BINDING_CONFIGURED` | Usa `true` para indicar al validador que el binding `LEADS` está listo |
+| `CF_PAGES_PRODUCTION_BRANCH` | Rama de producción; si se omite se usa `main` |
+
+`LEADS_BINDING_CONFIGURED` no crea el binding: solo evita que una compilación de producción sea bloqueada cuando el destino real es KV. Configura también el binding desde Cloudflare.
+
+No agregues secretos a `siteConfig`, al navegador, a variables `NEXT_PUBLIC_*`, al repositorio ni al ZIP.

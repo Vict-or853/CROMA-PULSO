@@ -1,0 +1,20 @@
+interface KVNamespace {
+  put(
+    key: string,
+    value: string | ArrayBuffer | ReadableStream,
+    options?: { expiration?: number; expirationTtl?: number; metadata?: Record<string, unknown> },
+  ): Promise<void>;
+}
+
+interface EventContext<Env, Params extends string, Data> {
+  request: Request;
+  env: Env;
+  params: Record<Params, string | string[]>;
+  data: Data;
+  waitUntil(promise: Promise<unknown>): void;
+  next(input?: Request | string, init?: RequestInit): Promise<Response>;
+}
+
+type PagesFunction<Env = unknown, Params extends string = string, Data = unknown> = (
+  context: EventContext<Env, Params, Data>,
+) => Response | Promise<Response>;

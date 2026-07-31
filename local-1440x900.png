@@ -1,0 +1,49 @@
+import Link from "next/link";
+import { siteConfig } from "../config/site";
+/* eslint-disable @next/next/no-img-element -- Logotipo SVG servido sin transformación. */
+
+export const metadata = {
+  title: "Términos del servicio | Croma Pulso",
+  description: "Plantilla informativa de términos del servicio de Croma Pulso.",
+};
+
+const clauses = [
+  ["Anticipo y pagos", "La agenda se reserva una vez recibido el anticipo indicado en la cotización. El saldo y las fechas de pago se acuerdan por escrito antes de iniciar."],
+  ["Alcance", "La propuesta especifica objetivos, entregables, formatos y exclusiones. Cualquier pieza o función no descrita se considera alcance adicional."],
+  ["Correcciones y cambios", "Cada servicio incluye las rondas señaladas. Una ronda agrupa comentarios enviados en un solo momento. Cambios adicionales se cotizan y pueden modificar la fecha."],
+  ["Fechas y colaboración", "Los tiempos comienzan cuando se reciben anticipo, información y materiales. Los retrasos en respuestas o insumos pueden recorrer el calendario."],
+  ["Cancelaciones", "Las condiciones de cancelación, reprogramación y devolución se detallan en cada propuesta según el trabajo ya realizado y los compromisos adquiridos."],
+  ["Propiedad intelectual y licencias", "Los derechos, licencias y usos permitidos se transfieren o autorizan sólo después del pago total y conforme al documento de alcance."],
+  ["Recursos de terceros", "Tipografías, fotografías, música, servicios y otros recursos externos pueden tener licencias, costos o restricciones independientes que se informarán cuando apliquen."],
+  ["Música original", "No se copian melodías protegidas ni se imitan voces identificables. Las referencias sirven para definir género, época, energía, instrumentación o tempo. Los usos personales y comerciales deben quedar definidos."],
+  ["Portafolio", "La autorización para mostrar el proyecto, su fecha y el material permitido se acordará por escrito. Información confidencial no debe publicarse."],
+  ["Entrega final", "Los formatos finales y, en su caso, archivos editables se indican en la cotización. Se recomienda descargar y respaldar los archivos al recibirlos."],
+  ["Materiales del cliente", "El cliente declara contar con derechos o permisos sobre textos, imágenes, marcas, audios y cualquier material proporcionado, y responde por su uso."],
+];
+
+export default function TermsPage() {
+  return (
+    <main className="legal-page">
+      <header className="legal-header">
+        <Link href="/" aria-label="Volver al inicio">
+          <img src="/assets/brand/logo-horizontal-light.svg" alt="Croma Pulso" width="188" height="42" />
+        </Link>
+        <Link href="/">← Volver al sitio</Link>
+      </header>
+      <article>
+        <p className="eyebrow">Plantilla informativa · {siteConfig.legal.updatedAt}</p>
+        <h1>Términos del servicio</h1>
+        <p className="legal-warning">
+          Este contenido es una plantilla informativa y no sustituye asesoría legal.
+          Debe adaptarse a la operación real antes de contratar.
+        </p>
+        {clauses.map(([title, text]) => (
+          <section key={title}>
+            <h2>{title}</h2>
+            <p>{text}</p>
+          </section>
+        ))}
+      </article>
+    </main>
+  );
+}
